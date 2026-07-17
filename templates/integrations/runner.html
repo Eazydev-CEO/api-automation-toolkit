@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load humanize toolkit_extras %}
+{% block title %}Request Runner · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}Request Runner{% endblock %}
+{% block breadcrumb %}Send an ad-hoc request through a client's retry policy{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>Request Runner</h1><p>Build a request, send it through the retry engine, and inspect the response.</p></div>
+</div>
+
+<div class="grid grid-1-2">
+  {# ── Request builder ─────────────────────────────────────────────────── #}
+  <form method="post" data-loading>
+    {% csrf_token %}
+    <div class="card">
+      <div class="card__head"><div class="card__title">Request</div></div>
+      <div class="card__body">
+        <div class="form-grid">
+          <div class="field"><label>API client</label>{{ form.client }}{{ form.client.errors }}</div>
+          <div class="field"><label>Method</label>{{ form.method }}</div>
+          <div class="field field--full"><label>Endpoint path</label>{{ form.endpoint }}<span class="help">{{ form.endpoint.help_text }}</span></div>
+          <div class="field field--full"><label>Query params (JSON)</label>{{ form.query_params }}{{ form.query_params.errors }}</div>
+          <div class="field field--full"><label>Custom headers (JSON)</label>{{ form.headers }}{{ form.headers.errors }}</div>
+          <div class="field field--full"><label>JSON body</label>{{ form.body }}{{ form.body.errors }}</div>
+        </div>
+        <div class="btn-row" style="margin-top:16px">
+          <button class="btn btn--primary" type="submit"><svg class="ico"><use href="#i-send"/></svg> Send request</button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  {# ── Response ────────────────────────────────────────────────────────── #}
+  <div class="card">
+    <div class="card__head"><div class="card__title">Response</div>
+      {% if result %}
+        <span class="badge badge--{% if result.ok %}success{% else %}danger{% endif %}">
+          {{ result.status_code|default:"ERROR" }}
+        </span>
+      {% endif %}
+    </div>
+    <div class="card__body">
+      {% if result %}
+        <div class="flex gap-12 wrap" style="margin-bottom:16px">
+          <div class="badge badge--muted badge--plain"><svg class="ico ico--sm"><use href="#i-clock"/></svg>&nbsp;{{ result.elapsed_ms }} ms</div>
+          <div class="badge badge--muted badge--plain"><svg class="ico ico--sm"><use href="#i-refresh"/></svg>&nbsp;{{ result.attempts }} attempt{{ result.attempts|pluralize }}</div>
+          {% if log %}<a class="badge badge--info badge--plain" href="{{ log.get_absolute_url }}">View log →</a>{% endif %}
+        </div>
+        {% if result.error %}
+          <div class="auth-hint" style="background:rgba(248,113,113,.09);border-color:rgba(248,113,113,.25);color:#f8a4a4;margin-bottom:14px">
+            <strong>Error:</strong> {{ result.error }} <span class="dim">({{ result.error_type }})</span>
+          </div>
+        {% endif %}
+        <div class="form-label" style="margin-bottom:6px">Body</div>
+        <div class="copy-wrap">
+          <button type="button" class="badge badge--muted copy-btn" data-copy="#respBody"><svg class="ico ico--sm"><use href="#i-copy"/></svg> Copy</button>
+          <pre class="code-block" id="respBody">{% if result.json is not None %}{{ result.json|pretty_json }}{% else %}{{ result.body|default:"(empty body)" }}{% endif %}</pre>
+        </div>
+        {% if result.headers %}
+        <div class="form-label" style="margin:16px 0 6px">Response headers</div>
+        <pre class="code-block" style="max-height:200px">{{ result.headers|pretty_json }}</pre>
+        {% endif %}
+      {% else %}
+        {% include "partials/_empty.html" with icon="send" title="No response yet" text="Configure a request on the left and hit Send to see the status, timing and body here." %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if recent_logs %}
+<div class="card" style="margin-top:22px">
+  <div class="card__head"><div class="card__title">Recent runs</div>
+    <a class="badge badge--muted badge--plain" href="{% url 'integrations:log_list' %}">All logs</a>
+  </div>
+  <div class="card__body card__body--flush">
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Client</th><th>Method</th><th>Endpoint</th><th>Status</th><th>Time</th><th>When</th></tr></thead>
+      <tbody>
+        {% for log in recent_logs %}
+        <tr>
+          <td class="cell-strong">{{ log.client.name|default:"—" }}</td>
+          <td><span class="badge badge--muted method-badge badge--plain">{{ log.method }}</span></td>
+          <td class="truncate" style="max-width:220px"><a class="link" href="{{ log.get_absolute_url }}">{{ log.endpoint|default:log.url }}</a></td>
+          <td><span class="badge badge--{{ log.status_class }}">{{ log.status_code|default:"ERR" }}</span></td>
+          <td class="mono dim">{{ log.response_time_ms }}ms</td>
+          <td class="dim">{{ log.created_at|naturaltime }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

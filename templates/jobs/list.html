@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load humanize toolkit_extras %}
+{% block title %}Scheduled Jobs · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}Scheduled Jobs{% endblock %}
+{% block breadcrumb %}Recurring outbound calls · manual trigger, cron-ready{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>Scheduled Jobs</h1><p>Trigger jobs manually now; wire <span class="mono">run_due_jobs</span> into cron/Celery later.</p></div>
+  <a class="btn btn--primary" href="{% url 'jobs:create' %}"><svg class="ico"><use href="#i-plus"/></svg> New job</a>
+</div>
+
+<div class="stat-grid stat-grid--3">
+  <div class="stat a-blue"><div class="stat__top"><div class="stat__icon bg-blue"><svg class="ico ico--lg"><use href="#i-clock"/></svg></div></div><div class="stat__value">{{ stats.total }}</div><div class="stat__label">Total jobs</div></div>
+  <div class="stat a-green"><div class="stat__top"><div class="stat__icon bg-green"><svg class="ico ico--lg"><use href="#i-check-circle"/></svg></div></div><div class="stat__value">{{ stats.active }}</div><div class="stat__label">Active</div></div>
+  <div class="stat a-red"><div class="stat__top"><div class="stat__icon bg-red"><svg class="ico ico--lg"><use href="#i-alert"/></svg></div></div><div class="stat__value">{{ stats.failing }}</div><div class="stat__label">Failing</div></div>
+</div>
+
+<div class="card" style="margin-top:22px">
+  <div class="card__body card__body--flush">
+    {% if jobs %}
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Job</th><th>Client</th><th>Schedule</th><th>Last run</th><th>Result</th><th>Next run</th><th></th></tr></thead>
+      <tbody>
+        {% for job in jobs %}
+        <tr>
+          <td>
+            <a class="link cell-strong" href="{{ job.get_absolute_url }}">{{ job.name }}</a>
+            <div class="dim" style="font-size:11.5px"><span class="badge badge--muted method-badge badge--plain">{{ job.method }}</span> {{ job.endpoint }}</div>
+          </td>
+          <td>{{ job.client.name|default:"—" }}</td>
+          <td><span class="badge badge--muted badge--plain">{{ job.get_schedule_display }}</span></td>
+          <td class="dim">{% if job.last_run %}{{ job.last_run|naturaltime }}{% else %}Never{% endif %}</td>
+          <td><span class="badge badge--{{ job.last_status|state_badge }}">{{ job.get_last_status_display }}</span></td>
+          <td class="dim">{% if job.next_run %}{{ job.next_run|naturaltime }}{% else %}—{% endif %}</td>
+          <td class="text-right">
+            <form method="post" action="{% url 'jobs:run' job.pk %}" style="margin:0;display:inline">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{% url 'jobs:list' %}">
+              <button class="btn btn--sm btn--primary" type="submit"><svg class="ico ico--sm"><use href="#i-play"/></svg> Run</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    {% include "partials/_empty.html" with icon="clock" title="No scheduled jobs" text="Create a job to periodically hit an endpoint on one of your API clients." action_url="/jobs/new/" action_label="New job" %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

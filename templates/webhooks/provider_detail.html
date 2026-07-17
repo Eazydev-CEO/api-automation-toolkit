@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load humanize toolkit_extras %}
+{% block title %}{{ provider.name }} · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}{{ provider.name }}{% endblock %}
+{% block breadcrumb %}<a class="link" href="{% url 'webhooks:provider_list' %}">Providers</a> / {{ provider.name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ provider.name }}
+      {% if provider.is_active %}<span class="badge badge--success">Active</span>{% else %}<span class="badge badge--muted">Inactive</span>{% endif %}
+    </h1>
+    <p>{{ provider.get_algorithm_display }} HMAC · signature in <span class="mono">{{ provider.signature_header }}</span></p>
+  </div>
+  <div class="btn-row">
+    <a class="btn" href="{% url 'webhooks:provider_update' provider.pk %}"><svg class="ico"><use href="#i-edit"/></svg> Edit</a>
+    <a class="btn btn--danger" href="{% url 'webhooks:provider_delete' provider.pk %}"><svg class="ico"><use href="#i-trash"/></svg> Delete</a>
+  </div>
+</div>
+
+<div class="grid grid-1-2">
+  <div class="card">
+    <div class="card__head"><div class="card__title">Recent events</div>
+      <a class="badge badge--muted badge--plain" href="{% url 'webhooks:event_list' %}?provider={{ provider.pk }}">View all</a>
+    </div>
+    <div class="card__body card__body--flush">
+      {% if recent_events %}
+      <div class="table-wrap"><table class="tbl">
+        <thead><tr><th>Event</th><th>Signature</th><th>Received</th></tr></thead>
+        <tbody>
+          {% for ev in recent_events %}
+          <tr>
+            <td><a class="link mono" href="{{ ev.get_absolute_url }}">{{ ev.event_type|default:"event" }}</a></td>
+            <td><span class="badge badge--{{ ev.verification_result|state_badge }}">{{ ev.get_verification_result_display }}</span></td>
+            <td class="dim">{{ ev.created_at|naturaltime }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}
+      {% include "partials/_empty.html" with icon="inbox" title="No events yet" text="Send a signed POST to this provider's receive URL." %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__head"><div class="card__title"><svg class="ico ico--sm"><use href="#i-zap"/></svg> Test this endpoint</div></div>
+    <div class="card__body">
+      <div class="form-label" style="margin-bottom:6px">Receive URL</div>
+      <div class="copy-wrap">
+        <button type="button" class="badge badge--muted copy-btn" data-copy="#recvUrl"><svg class="ico ico--sm"><use href="#i-copy"/></svg> Copy</button>
+        <pre class="code-block" id="recvUrl">{{ request.scheme }}://{{ request.get_host }}{{ provider.receive_path }}</pre>
+      </div>
+
+      <div class="form-label" style="margin:16px 0 6px">Sample signature (for the body below)</div>
+      <pre class="code-block">{{ provider.signature_header }}: {{ sample_signature }}</pre>
+
+      <div class="form-label" style="margin:16px 0 6px">cURL — valid, signed request</div>
+      <div class="copy-wrap">
+        <button type="button" class="badge badge--muted copy-btn" data-copy="#curlCmd"><svg class="ico ico--sm"><use href="#i-copy"/></svg> Copy</button>
+<pre class="code-block" id="curlCmd">curl -X POST {{ request.scheme }}://{{ request.get_host }}{{ provider.receive_path }} \
+  -H "Content-Type: application/json" \
+  -H "{{ provider.signature_header }}: {{ sample_signature }}" \
+  -d '{{ sample_body }}'</pre>
+      </div>
+      <p class="dim" style="font-size:12px;margin-top:12px">A valid signature returns <span class="mono">200</span>; tampering with the body or secret returns <span class="mono">401</span>.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

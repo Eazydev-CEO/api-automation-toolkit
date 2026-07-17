@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load humanize toolkit_extras %}
+{% block title %}Dispatch {{ event.idempotency_key }} · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}Dispatch Event{% endblock %}
+{% block breadcrumb %}<a class="link" href="{% url 'dispatcher:list' %}">Dispatch</a> / {{ event.idempotency_key }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="mono" style="font-size:20px">{{ event.idempotency_key }}
+      <span class="badge badge--{{ event.status|state_badge }}">{{ event.get_status_display }}</span>
+    </h1>
+    <p>Source: <strong>{{ event.source_system }}</strong>{% if event.event_type %} · {{ event.event_type }}{% endif %}</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn" href="{% url 'dispatcher:list' %}"><svg class="ico"><use href="#i-arrow-left"/></svg> Back</a>
+    <form method="post" action="{% url 'dispatcher:reprocess' event.pk %}" style="margin:0" data-loading>
+      {% csrf_token %}
+      <button class="btn btn--primary" type="submit"><svg class="ico"><use href="#i-refresh"/></svg> Reprocess</button>
+    </form>
+  </div>
+</div>
+
+<div class="grid grid-1-2">
+  <div class="card"><div class="card__head"><div class="card__title">Payload</div></div>
+    <div class="card__body"><pre class="code-block">{{ event.payload|pretty_json|default:"(empty)" }}</pre></div>
+  </div>
+  <div class="card"><div class="card__head"><div class="card__title">Processing record</div></div>
+    <div class="card__body">
+      <dl class="kv">
+        <div><dt>Status</dt><dd><span class="badge badge--{{ event.status|state_badge }}">{{ event.get_status_display }}</span></dd></div>
+        <div><dt>Attempts</dt><dd>{{ event.attempt_count }}</dd></div>
+        <div><dt>Last error</dt><dd>{{ event.last_error|default:"—" }}</dd></div>
+        <div><dt>Created</dt><dd>{{ event.created_at|date:"M j, Y H:i:s" }}</dd></div>
+        <div><dt>Processed</dt><dd>{% if event.processed_at %}{{ event.processed_at|date:"M j, Y H:i:s" }} · {{ event.processed_at|naturaltime }}{% else %}—{% endif %}</dd></div>
+      </dl>
+    </div>
+  </div>
+</div>
+{% endblock %}

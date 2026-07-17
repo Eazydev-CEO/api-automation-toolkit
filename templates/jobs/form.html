@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{% if form.instance.pk %}Edit{% else %}New{% endif %} Job · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}{% if form.instance.pk %}Edit Job{% else %}New Job{% endif %}{% endblock %}
+{% block breadcrumb %}<a class="link" href="{% url 'jobs:list' %}">Scheduled Jobs</a> / {% if form.instance.pk %}{{ form.instance.name }}{% else %}New{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>{% if form.instance.pk %}Edit job{% else %}New scheduled job{% endif %}</h1><p>Pick a client, endpoint and cadence. Manual jobs run only when triggered.</p></div>
+  <a class="btn" href="{% url 'jobs:list' %}"><svg class="ico"><use href="#i-arrow-left"/></svg> Back</a>
+</div>
+
+<form method="post" data-loading>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="card" style="margin-bottom:16px"><div class="card__body">{{ form.non_field_errors }}</div></div>{% endif %}
+  <div class="card" style="max-width:760px"><div class="card__body">
+    <div class="form-grid">
+      <div class="field field--full"><label>Name</label>{{ form.name }}{{ form.name.errors }}</div>
+      <div class="field"><label>Job type</label>{{ form.job_type }}</div>
+      <div class="field"><label>Schedule</label>{{ form.schedule }}</div>
+      <div class="field"><label>API client</label>{{ form.client }}{{ form.client.errors }}</div>
+      <div class="field"><label>HTTP method</label>{{ form.method }}</div>
+      <div class="field field--full"><label>Endpoint</label>{{ form.endpoint }}{{ form.endpoint.errors }}</div>
+      <div class="field field--full"><label class="check-row">{{ form.is_active }} <span>Job is active</span></label></div>
+    </div>
+    <div class="btn-row" style="margin-top:16px">
+      <button class="btn btn--primary" type="submit"><svg class="ico"><use href="#i-check"/></svg> {% if form.instance.pk %}Save changes{% else %}Create job{% endif %}</button>
+      <a class="btn" href="{% url 'jobs:list' %}">Cancel</a>
+    </div>
+  </div></div>
+</form>
+{% endblock %}

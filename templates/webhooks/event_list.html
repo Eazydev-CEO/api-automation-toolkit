@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load humanize toolkit_extras %}
+{% block title %}Webhook Events · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}Webhook Events{% endblock %}
+{% block breadcrumb %}Received & signature-verified inbound payloads{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>Webhook Events</h1><p>{{ total_count }} event{{ total_count|pluralize }} received · signatures verified against provider secrets.</p></div>
+  <a class="btn" href="{% url 'webhooks:provider_list' %}"><svg class="ico"><use href="#i-server"/></svg> Manage providers</a>
+</div>
+
+<form method="get" class="card" style="margin-bottom:18px">
+  <div class="card__body" style="padding:16px">
+    <div class="filters">
+      <div class="field"><label>Provider</label>
+        <select class="form-select" name="provider">
+          <option value="">All providers</option>
+          {% for p in providers %}<option value="{{ p.pk }}" {% if filters.provider == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field"><label>Verification</label>
+        <select class="form-select" name="result">
+          <option value="">Any</option>
+          {% for value, label in results %}<option value="{{ value }}" {% if filters.result == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field"><label>Processed</label>
+        <select class="form-select" name="processed">
+          <option value="">Any</option>
+          <option value="yes" {% if filters.processed == 'yes' %}selected{% endif %}>Processed</option>
+          <option value="no" {% if filters.processed == 'no' %}selected{% endif %}>Unprocessed</option>
+        </select>
+      </div>
+      <button class="btn btn--primary" type="submit"><svg class="ico"><use href="#i-search"/></svg> Filter</button>
+      <a class="btn" href="{% url 'webhooks:event_list' %}">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="card__body card__body--flush">
+    {% if events %}
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Provider</th><th>Event type</th><th>Signature</th><th>Processed</th><th>Source IP</th><th>Received</th></tr></thead>
+      <tbody>
+        {% for ev in events %}
+        <tr>
+          <td class="cell-strong">{{ ev.provider.name|default:ev.provider_slug|default:"unknown" }}</td>
+          <td><a class="link mono" href="{{ ev.get_absolute_url }}">{{ ev.event_type|default:"event" }}</a></td>
+          <td><span class="badge badge--{{ ev.verification_result|state_badge }}">{{ ev.get_verification_result_display }}</span></td>
+          <td>{% if ev.is_processed %}<span class="badge badge--success">Yes</span>{% else %}<span class="badge badge--muted">No</span>{% endif %}</td>
+          <td class="mono dim">{{ ev.remote_addr|default:"—" }}</td>
+          <td class="dim">{{ ev.created_at|naturaltime }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    {% include "partials/_empty.html" with icon="webhook" title="No webhook events" text="Register a provider and POST a signed payload to its receive URL to see events here." %}
+    {% endif %}
+  </div>
+</div>
+{% if events %}<div style="margin-top:4px">{% include "partials/_pagination.html" %}</div>{% endif %}
+{% endblock %}

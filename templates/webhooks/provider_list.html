@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Webhook Providers · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}Webhook Providers{% endblock %}
+{% block breadcrumb %}<a class="link" href="{% url 'webhooks:event_list' %}">Webhooks</a> / Providers{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>Webhook Providers</h1><p>Each provider has its own receive URL and HMAC signing secret.</p></div>
+  <a class="btn btn--primary" href="{% url 'webhooks:provider_create' %}"><svg class="ico"><use href="#i-plus"/></svg> New provider</a>
+</div>
+
+{% if providers %}
+<div class="grid grid-cards">
+  {% for p in providers %}
+  <div class="card"><div class="card__body">
+    <div class="flex between items-center" style="margin-bottom:12px">
+      <div class="stat__icon bg-pink"><svg class="ico"><use href="#i-webhook"/></svg></div>
+      {% if p.is_active %}<span class="badge badge--success">Active</span>{% else %}<span class="badge badge--muted">Inactive</span>{% endif %}
+    </div>
+    <h3 style="font-size:16px"><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></h3>
+    <div class="flex gap-8 wrap" style="margin-top:12px">
+      <span class="badge badge--info badge--plain">{{ p.get_algorithm_display }}</span>
+      <span class="badge badge--muted badge--plain mono">{{ p.signature_header }}</span>
+    </div>
+    <div class="dim mono truncate" style="font-size:12px;margin-top:12px">POST {{ p.receive_path }}</div>
+    <div class="flex between" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+      <div><div class="cell-strong">{{ p.event_count }}</div><div class="dim" style="font-size:11.5px">events</div></div>
+      <div class="btn-row">
+        <a class="btn btn--sm" href="{{ p.get_absolute_url }}">Open</a>
+        <a class="btn btn--sm" href="{% url 'webhooks:provider_update' p.pk %}"><svg class="ico ico--sm"><use href="#i-edit"/></svg></a>
+      </div>
+    </div>
+  </div></div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card"><div class="card__body">
+  {% include "partials/_empty.html" with icon="webhook" title="No providers yet" text="Add a webhook provider to start receiving and verifying signed events." action_url="/webhooks/providers/new/" action_label="New provider" %}
+</div></div>
+{% endif %}
+{% endblock %}

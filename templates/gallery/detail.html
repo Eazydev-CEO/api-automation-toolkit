@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ template.name }} · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}{{ template.name }}{% endblock %}
+{% block breadcrumb %}<a class="link" href="{% url 'dashboard:gallery' %}">Integration Templates</a> / {{ template.name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1><span class="stat__icon" style="display:inline-grid;vertical-align:middle;background:{{ template.accent }}22;color:{{ template.accent }};width:34px;height:34px"><svg class="ico"><use href="#i-{{ template.icon }}"/></svg></span> {{ template.name }}</h1>
+    <p>{{ template.summary }}</p>
+  </div>
+  <a class="btn" href="{% url 'dashboard:gallery' %}"><svg class="ico"><use href="#i-arrow-left"/></svg> Gallery</a>
+</div>
+
+<div class="grid grid-2">
+  <div class="card"><div class="card__head"><div class="card__title"><svg class="ico ico--sm"><use href="#i-key"/></svg> Required auth fields</div></div>
+    <div class="card__body">
+      <div class="grid" style="gap:10px">
+        {% for f in template.auth_fields %}
+        <div class="flex between items-center" style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface)">
+          <div><div class="cell-strong">{{ f.label }}</div><div class="dim mono" style="font-size:11.5px">{{ f.name }}</div></div>
+          <span class="badge badge--{% if f.type == 'secret' %}warning{% else %}muted{% endif %} badge--plain">{{ f.type }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="card"><div class="card__head"><div class="card__title"><svg class="ico ico--sm"><use href="#i-refresh"/></svg> Recommended retry settings</div></div>
+    <div class="card__body">
+      <pre class="code-block">{{ retry_json }}</pre>
+      <p class="dim" style="font-size:12px;margin-top:12px">Apply these when creating the API client for this integration.</p>
+    </div>
+  </div>
+  <div class="card"><div class="card__head"><div class="card__title"><svg class="ico ico--sm"><use href="#i-send"/></svg> Sample request</div></div>
+    <div class="card__body">
+      <div class="copy-wrap">
+        <button type="button" class="badge badge--muted copy-btn" data-copy="#sampleReq"><svg class="ico ico--sm"><use href="#i-copy"/></svg> Copy</button>
+        <pre class="code-block" id="sampleReq">{{ sample_request_json }}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="card"><div class="card__head"><div class="card__title"><svg class="ico ico--sm"><use href="#i-webhook"/></svg> Sample webhook payload</div>
+      <span class="badge badge--muted badge--plain mono">{{ template.signature_header }}</span>
+    </div>
+    <div class="card__body">
+      <div class="copy-wrap">
+        <button type="button" class="badge badge--muted copy-btn" data-copy="#sampleHook"><svg class="ico ico--sm"><use href="#i-copy"/></svg> Copy</button>
+        <pre class="code-block" id="sampleHook">{{ sample_webhook_json }}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="btn-row" style="margin-top:22px">
+  <a class="btn btn--primary" href="{% url 'integrations:client_create' %}"><svg class="ico"><use href="#i-plus"/></svg> Create client for this</a>
+  <a class="btn" href="{% url 'webhooks:provider_create' %}"><svg class="ico"><use href="#i-webhook"/></svg> Add webhook provider</a>
+</div>
+{% endblock %}

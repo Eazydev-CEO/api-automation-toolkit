@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load humanize toolkit_extras %}
+{% block title %}Dispatch Layer · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}Idempotent Dispatch{% endblock %}
+{% block breadcrumb %}Process events exactly once, keyed by idempotency key{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>Idempotent Dispatch Layer</h1><p>Duplicate idempotency keys are recognised and skipped — never processed twice.</p></div>
+</div>
+
+<div class="stat-grid stat-grid--3">
+  <div class="stat a-amber"><div class="stat__top"><div class="stat__icon bg-amber"><svg class="ico ico--lg"><use href="#i-hourglass"/></svg></div></div><div class="stat__value">{{ stats.pending }}</div><div class="stat__label">Pending</div></div>
+  <div class="stat a-green"><div class="stat__top"><div class="stat__icon bg-green"><svg class="ico ico--lg"><use href="#i-check-circle"/></svg></div></div><div class="stat__value">{{ stats.completed }}</div><div class="stat__label">Completed</div></div>
+  <div class="stat a-red"><div class="stat__top"><div class="stat__icon bg-red"><svg class="ico ico--lg"><use href="#i-x-circle"/></svg></div></div><div class="stat__value">{{ stats.failed }}</div><div class="stat__label">Failed</div></div>
+</div>
+
+<div class="grid grid-1-2" style="margin-top:22px">
+  <div class="card">
+    <div class="card__head"><div class="card__title">Recent events</div></div>
+    <div class="card__body card__body--flush">
+      {% if events %}
+      <div class="table-wrap"><table class="tbl">
+        <thead><tr><th>Idempotency key</th><th>Source</th><th>Status</th><th>Attempts</th><th>Created</th></tr></thead>
+        <tbody>
+          {% for ev in events %}
+          <tr>
+            <td><a class="link mono" href="{{ ev.get_absolute_url }}">{{ ev.idempotency_key }}</a></td>
+            <td class="cell-strong">{{ ev.source_system }}</td>
+            <td><span class="badge badge--{{ ev.status|state_badge }}">{{ ev.get_status_display }}</span></td>
+            <td class="dim">{{ ev.attempt_count }}</td>
+            <td class="dim">{{ ev.created_at|naturaltime }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}
+      {% include "partials/_empty.html" with icon="shuffle" title="No dispatch events" text="Use the form to dispatch an event. Send the same key twice to see idempotency in action." %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card" style="align-self:start">
+    <div class="card__head"><div class="card__title">Dispatch an event</div></div>
+    <div class="card__body">
+      <form method="post" action="{% url 'dispatcher:create' %}" data-loading>
+        {% csrf_token %}
+        <div class="grid" style="gap:14px">
+          <div class="field"><label>Idempotency key</label>{{ form.idempotency_key }}<span class="help">{{ form.idempotency_key.help_text }}</span></div>
+          <div class="field"><label>Source system</label>{{ form.source_system }}</div>
+          <div class="field"><label>Event type</label>{{ form.event_type }}</div>
+          <div class="field"><label>Payload (JSON)</label>{{ form.payload }}</div>
+          <button class="btn btn--primary" type="submit"><svg class="ico"><use href="#i-shuffle"/></svg> Dispatch</button>
+        </div>
+      </form>
+      <div class="auth-hint" style="margin-top:16px">
+        <strong>Try it:</strong> dispatch a key, then dispatch the <em>same</em> key again — the second call is skipped as a duplicate.
+      </div>
+    </div>
+  </div>
+</div>
+{% if events %}<div style="margin-top:4px">{% include "partials/_pagination.html" %}</div>{% endif %}
+{% endblock %}

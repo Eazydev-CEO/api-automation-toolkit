@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{% if form.instance.pk %}Edit{% else %}New{% endif %} Webhook Provider · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}{% if form.instance.pk %}Edit Provider{% else %}New Provider{% endif %}{% endblock %}
+{% block breadcrumb %}<a class="link" href="{% url 'webhooks:provider_list' %}">Providers</a> / {% if form.instance.pk %}{{ form.instance.name }}{% else %}New{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>{% if form.instance.pk %}Edit provider{% else %}New webhook provider{% endif %}</h1><p>Configure the signing secret, signature header and hash algorithm.</p></div>
+  <a class="btn" href="{% url 'webhooks:provider_list' %}"><svg class="ico"><use href="#i-arrow-left"/></svg> Back</a>
+</div>
+
+<form method="post" data-loading>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="card" style="margin-bottom:16px"><div class="card__body">{{ form.non_field_errors }}</div></div>{% endif %}
+  <div class="card" style="max-width:720px">
+    <div class="card__body">
+      <div class="form-grid">
+        <div class="field field--full"><label>Name</label>{{ form.name }}{{ form.name.errors }}</div>
+        <div class="field field--full"><label>Signing secret</label>{{ form.secret_key }}<span class="help">{{ form.secret_key.help_text }}</span>{{ form.secret_key.errors }}</div>
+        <div class="field"><label>Signature header</label>{{ form.signature_header }}<span class="help">{{ form.signature_header.help_text }}</span></div>
+        <div class="field"><label>Hash algorithm</label>{{ form.algorithm }}</div>
+        <div class="field field--full"><label>Notes</label>{{ form.notes }}</div>
+        <div class="field field--full"><label class="check-row">{{ form.is_active }} <span>Provider is active</span></label></div>
+      </div>
+      <div class="btn-row" style="margin-top:16px">
+        <button class="btn btn--primary" type="submit"><svg class="ico"><use href="#i-check"/></svg> {% if form.instance.pk %}Save changes{% else %}Create provider{% endif %}</button>
+        <a class="btn" href="{% url 'webhooks:provider_list' %}">Cancel</a>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

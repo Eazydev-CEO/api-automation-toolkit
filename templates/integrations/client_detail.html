@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load humanize toolkit_extras %}
+{% block title %}{{ client.name }} · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}{{ client.name }}{% endblock %}
+{% block breadcrumb %}<a class="link" href="{% url 'integrations:client_list' %}">API Clients</a> / {{ client.name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ client.name }}
+      {% if client.is_active %}<span class="badge badge--success">Active</span>{% else %}<span class="badge badge--muted">Inactive</span>{% endif %}
+    </h1>
+    <p class="mono">{{ client.base_url }}</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn" href="{% url 'integrations:runner' %}?client={{ client.pk }}"><svg class="ico"><use href="#i-send"/></svg> Test</a>
+    <a class="btn" href="{% url 'integrations:client_update' client.pk %}"><svg class="ico"><use href="#i-edit"/></svg> Edit</a>
+    <a class="btn btn--danger" href="{% url 'integrations:client_delete' client.pk %}"><svg class="ico"><use href="#i-trash"/></svg> Delete</a>
+  </div>
+</div>
+
+<div class="stat-grid stat-grid--4">
+  <div class="stat a-violet"><div class="stat__top"><div class="stat__icon bg-violet"><svg class="ico ico--lg"><use href="#i-activity"/></svg></div></div><div class="stat__value">{{ client.total_requests }}</div><div class="stat__label">Total requests</div></div>
+  <div class="stat a-green"><div class="stat__top"><div class="stat__icon bg-green"><svg class="ico ico--lg"><use href="#i-check-circle"/></svg></div></div><div class="stat__value">{{ client.success_count }}</div><div class="stat__label">Successful</div></div>
+  <div class="stat a-red"><div class="stat__top"><div class="stat__icon bg-red"><svg class="ico ico--lg"><use href="#i-x-circle"/></svg></div></div><div class="stat__value">{{ client.failure_count }}</div><div class="stat__label">Failed</div></div>
+  <div class="stat a-cyan"><div class="stat__top"><div class="stat__icon bg-cyan"><svg class="ico ico--lg"><use href="#i-gauge"/></svg></div></div><div class="stat__value">{{ client.success_rate }}%</div><div class="stat__label">Success rate</div></div>
+</div>
+
+<div class="grid grid-1-2" style="margin-top:22px">
+  <div class="card">
+    <div class="card__head"><div class="card__title">Recent requests</div>
+      <a class="badge badge--muted badge--plain" href="{% url 'integrations:log_list' %}?client={{ client.pk }}">View all</a>
+    </div>
+    <div class="card__body card__body--flush">
+      {% if recent_logs %}
+      <div class="table-wrap"><table class="tbl">
+        <thead><tr><th>Method</th><th>Endpoint</th><th>Status</th><th>Time</th><th>When</th></tr></thead>
+        <tbody>
+          {% for log in recent_logs %}
+          <tr>
+            <td><span class="badge badge--muted method-badge badge--plain">{{ log.method }}</span></td>
+            <td class="truncate" style="max-width:200px"><a class="link" href="{{ log.get_absolute_url }}">{{ log.endpoint|default:log.url }}</a></td>
+            <td><span class="badge badge--{{ log.status_class }}">{{ log.status_code|default:"ERR" }}</span></td>
+            <td class="mono dim">{{ log.response_time_ms }}ms</td>
+            <td class="dim">{{ log.created_at|naturaltime }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}
+      {% include "partials/_empty.html" with icon="inbox" title="No requests yet" text="Send a request with the runner to see logs here." %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__head"><div class="card__title">Configuration</div></div>
+    <div class="card__body">
+      <dl class="kv">
+        <div><dt>Auth type</dt><dd><span class="badge badge--info badge--plain">{{ client.get_auth_type_display }}</span></dd></div>
+        <div><dt>Timeout</dt><dd>{{ client.timeout }}s</dd></div>
+        <div><dt>Retry count</dt><dd>{{ client.retry_count }} attempts</dd></div>
+        <div><dt>Backoff</dt><dd>{{ client.get_backoff_strategy_display }} · factor {{ client.backoff_factor }}</dd></div>
+        <div><dt>Default headers</dt><dd><pre class="code-block" style="max-height:160px">{{ client.headers|pretty_json|default:"—" }}</pre></dd></div>
+        <div><dt>Notes</dt><dd>{{ client.notes|default:"—"|linebreaksbr }}</dd></div>
+        <div><dt>Created</dt><dd>{{ client.created_at|date:"M j, Y H:i" }}</dd></div>
+      </dl>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · API Automation Toolkit</title>
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2322d3ee' d='M13 2 3 14h9l-1 8 10-12h-9z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% include "partials/_icons.html" %}
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-logo"><svg class="ico ico--lg"><use href="#i-zap"/></svg></div>
+    <h1>API Automation Toolkit</h1>
+    <p class="sub">Sign in to manage clients, webhooks &amp; jobs</p>
+
+    {% if form.errors %}
+      <div class="auth-hint" style="background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.28);color:#f87171">
+        Invalid username or password. Please try again.
+      </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'login' %}" data-loading style="margin-top:18px">
+      {% csrf_token %}
+      <div class="field" style="margin-bottom:14px">
+        <label for="id_username">Username</label>
+        <input class="form-control" type="text" name="username" id="id_username" autofocus required autocomplete="username">
+      </div>
+      <div class="field" style="margin-bottom:20px">
+        <label for="id_password">Password</label>
+        <input class="form-control" type="password" name="password" id="id_password" required autocomplete="current-password">
+      </div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn--primary btn--block" type="submit">
+        <svg class="ico"><use href="#i-log-out"/></svg> Sign in
+      </button>
+    </form>
+
+    <div class="auth-hint">
+      <strong>Demo login:</strong> <span class="mono">admin</span> / <span class="mono">admin123</span>
+      &nbsp;·&nbsp; seeded via <span class="mono">seed_demo</span>.
+    </div>
+  </div>
+</div>
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

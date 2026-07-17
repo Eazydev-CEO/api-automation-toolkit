@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ object.name }} · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}Delete API Client{% endblock %}
+{% block content %}
+{% include "partials/_confirm_delete.html" with object_label="API Client" object_name=object.name back_url=object.get_absolute_url extra_warning="Request logs from this client will be kept but unlinked." %}
+{% endblock %}

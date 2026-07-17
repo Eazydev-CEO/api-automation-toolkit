@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ object.name }} · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}Delete Provider{% endblock %}
+{% block content %}
+{% include "partials/_confirm_delete.html" with object_label="Webhook Provider" object_name=object.name back_url=object.get_absolute_url extra_warning="Received events from this provider will be kept but unlinked." %}
+{% endblock %}

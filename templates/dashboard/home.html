@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load humanize toolkit_extras %}
+{% block title %}Dashboard · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block breadcrumb %}Operational overview of your integrations{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Integration Overview</h1>
+    <p>Live health, throughput and recent activity across the toolkit.</p>
+  </div>
+  <div class="health-pill">
+    <span class="dot" style="background:var(--{{ health.state }})"></span>
+    Integration health: <strong>{{ health.label }}</strong>
+    {% if health.rate is not None %}<span class="dim">· {{ health.rate }}% / 24h</span>{% endif %}
+  </div>
+</div>
+
+{# ── Stat cards ─────────────────────────────────────────────────────────── #}
+<div class="stat-grid">
+  {% for card in cards %}
+  <div class="stat a-{{ card.accent }}">
+    <div class="stat__top">
+      <div class="stat__icon bg-{{ card.accent }}"><svg class="ico ico--lg"><use href="#i-{{ card.icon }}"/></svg></div>
+    </div>
+    <div class="stat__value">{{ card.value }}</div>
+    <div class="stat__label">{{ card.label }}</div>
+    <div class="stat__hint">{{ card.hint }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+{# ── Trend chart + quick actions ────────────────────────────────────────── #}
+<div class="grid grid-1-2" style="margin-bottom:22px">
+  <div class="card">
+    <div class="card__head">
+      <div class="card__title">Request success / failure trend</div>
+      <span class="badge badge--muted badge--plain">Last 14 days</span>
+    </div>
+    <div class="card__body">
+      <div class="chart-wrap">
+        <canvas id="trendChart" data-series="{{ trend_json }}"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__head"><div class="card__title">Quick actions</div></div>
+    <div class="card__body grid" style="gap:10px">
+      <a class="btn btn--primary btn--block" href="{% url 'integrations:runner' %}">
+        <svg class="ico"><use href="#i-send"/></svg> Run a request
+      </a>
+      <a class="btn btn--block" href="{% url 'integrations:client_create' %}">
+        <svg class="ico"><use href="#i-plus"/></svg> New API client
+      </a>
+      <a class="btn btn--block" href="{% url 'webhooks:provider_create' %}">
+        <svg class="ico"><use href="#i-webhook"/></svg> New webhook provider
+      </a>
+      <a class="btn btn--block" href="{% url 'dashboard:gallery' %}">
+        <svg class="ico"><use href="#i-layers"/></svg> Browse integration templates
+      </a>
+      <a class="btn btn--block" href="{{ api_docs_url }}" target="_blank" rel="noopener">
+        <svg class="ico"><use href="#i-book"/></svg> Open API docs
+      </a>
+    </div>
+  </div>
+</div>
+
+{# ── Activity + failures ────────────────────────────────────────────────── #}
+<div class="grid grid-1-2">
+  <div class="card">
+    <div class="card__head"><div class="card__title">Recent activity</div></div>
+    <div class="card__body">
+      {% if activity %}
+      <div class="timeline">
+        {% for item in activity %}
+        <a class="timeline__item" href="{{ item.url }}">
+          <div class="timeline__dot a-{{ item.state }}"><svg class="ico"><use href="#i-{{ item.icon }}"/></svg></div>
+          <div class="timeline__body">
+            <div class="timeline__title">{{ item.title }}</div>
+            <div class="timeline__meta">{{ item.subtitle }}</div>
+          </div>
+          <div class="timeline__time">{{ item.timestamp|naturaltime }}</div>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      {% include "partials/_empty.html" with icon="activity" title="No activity yet" text="Run a request or seed demo data to see the timeline come alive." %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__head">
+      <div class="card__title">Recent failures</div>
+      <a class="badge badge--muted badge--plain" href="{% url 'integrations:log_list' %}?status=failure">View all</a>
+    </div>
+    <div class="card__body card__body--flush">
+      {% if recent_failures %}
+      <div class="table-wrap">
+        <table class="tbl tbl--compact">
+          <thead><tr><th>Method</th><th>Endpoint</th><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+            {% for log in recent_failures %}
+            <tr>
+              <td><span class="badge badge--muted method-badge badge--plain">{{ log.method }}</span></td>
+              <td class="truncate" style="max-width:220px"><a class="link" href="{{ log.get_absolute_url }}">{{ log.endpoint|default:log.url }}</a></td>
+              <td><span class="badge badge--{{ log.status_class }}">{{ log.status_code|default:"ERR" }}</span></td>
+              <td class="dim">{{ log.created_at|naturaltime }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      {% include "partials/_empty.html" with icon="check-circle" title="No failures 🎉" text="Every recorded request has succeeded." %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}{% endblock %}

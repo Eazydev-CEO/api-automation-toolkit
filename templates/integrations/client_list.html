@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load toolkit_extras %}
+{% block title %}API Clients · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}API Clients{% endblock %}
+{% block breadcrumb %}Reusable, typed HTTP client definitions{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>API Clients</h1>
+    <p>Define auth, timeouts and retry policy once — reuse everywhere.</p>
+  </div>
+  <a class="btn btn--primary" href="{% url 'integrations:client_create' %}">
+    <svg class="ico"><use href="#i-plus"/></svg> New client
+  </a>
+</div>
+
+<form method="get" class="card" style="margin-bottom:18px">
+  <div class="card__body" style="padding:14px 16px">
+    <div class="filters">
+      <div class="field" style="flex:2">
+        <label>Search</label>
+        <input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Search by name or base URL…">
+      </div>
+      <button class="btn" type="submit"><svg class="ico"><use href="#i-search"/></svg> Search</button>
+    </div>
+  </div>
+</form>
+
+{% if clients %}
+<div class="grid grid-cards">
+  {% for client in clients %}
+  <div class="card">
+    <div class="card__body">
+      <div class="flex between items-center" style="margin-bottom:12px">
+        <div class="stat__icon bg-cyan"><svg class="ico"><use href="#i-server"/></svg></div>
+        {% if client.is_active %}
+          <span class="badge badge--success">Active</span>
+        {% else %}
+          <span class="badge badge--muted">Inactive</span>
+        {% endif %}
+      </div>
+      <h3 style="font-size:16px"><a href="{{ client.get_absolute_url }}">{{ client.name }}</a></h3>
+      <div class="mono dim truncate" style="font-size:12.5px;margin-top:4px">{{ client.base_url }}</div>
+
+      <div class="flex gap-8 wrap" style="margin-top:14px">
+        <span class="badge badge--info badge--plain">{{ client.get_auth_type_display }}</span>
+        <span class="badge badge--muted badge--plain">{{ client.get_backoff_strategy_display }} · {{ client.retry_count }}×</span>
+        <span class="badge badge--muted badge--plain">{{ client.timeout }}s</span>
+      </div>
+
+      <div class="flex between" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+        <div><div class="cell-strong">{{ client.total_requests }}</div><div class="dim" style="font-size:11.5px">requests</div></div>
+        <div class="text-right"><div class="cell-strong a-green">{{ client.success_rate }}%</div><div class="dim" style="font-size:11.5px">success</div></div>
+      </div>
+
+      <div class="btn-row" style="margin-top:16px">
+        <a class="btn btn--sm" href="{{ client.get_absolute_url }}">Open</a>
+        <a class="btn btn--sm" href="{% url 'integrations:client_update' client.pk %}"><svg class="ico ico--sm"><use href="#i-edit"/></svg> Edit</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% include "partials/_pagination.html" with total_count=page_obj.paginator.count %}
+{% else %}
+<div class="card"><div class="card__body">
+  {% include "partials/_empty.html" with icon="server" title="No API clients yet" text="Create your first reusable HTTP client to start testing and automating integrations." action_url="/clients/new/" action_label="New client" %}
+</div></div>
+{% endif %}
+{% endblock %}

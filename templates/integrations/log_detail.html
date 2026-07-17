@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load humanize toolkit_extras %}
+{% block title %}Request #{{ log.pk }} · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}Request #{{ log.pk }}{% endblock %}
+{% block breadcrumb %}<a class="link" href="{% url 'integrations:log_list' %}">Request Logs</a> / #{{ log.pk }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>
+      <span class="badge badge--muted method-badge badge--plain">{{ log.method }}</span>
+      Request #{{ log.pk }}
+      {% if log.is_success %}<span class="badge badge--success">Success</span>{% else %}<span class="badge badge--danger">Failed</span>{% endif %}
+    </h1>
+    <p class="mono truncate">{{ log.url }}</p>
+  </div>
+  <a class="btn" href="{% url 'integrations:log_list' %}"><svg class="ico"><use href="#i-arrow-left"/></svg> Back</a>
+</div>
+
+<div class="stat-grid stat-grid--4">
+  <div class="stat a-cyan"><div class="stat__top"><div class="stat__icon bg-cyan"><svg class="ico ico--lg"><use href="#i-activity"/></svg></div></div><div class="stat__value">{{ log.status_code|default:"ERR" }}</div><div class="stat__label">Status code</div></div>
+  <div class="stat a-amber"><div class="stat__top"><div class="stat__icon bg-amber"><svg class="ico ico--lg"><use href="#i-clock"/></svg></div></div><div class="stat__value">{{ log.response_time_ms }}<span style="font-size:15px"> ms</span></div><div class="stat__label">Response time</div></div>
+  <div class="stat a-violet"><div class="stat__top"><div class="stat__icon bg-violet"><svg class="ico ico--lg"><use href="#i-refresh"/></svg></div></div><div class="stat__value">{{ log.attempts }}</div><div class="stat__label">Attempts</div></div>
+  <div class="stat a-teal"><div class="stat__top"><div class="stat__icon bg-teal"><svg class="ico ico--lg"><use href="#i-server"/></svg></div></div><div class="stat__value" style="font-size:17px">{{ log.client.name|default:"Ad-hoc" }}</div><div class="stat__label">Client</div></div>
+</div>
+
+{% if log.error_message %}
+<div class="auth-hint" style="background:rgba(248,113,113,.09);border-color:rgba(248,113,113,.25);color:#f8a4a4;margin-top:20px">
+  <strong>Error:</strong> {{ log.error_message }}
+</div>
+{% endif %}
+
+<div class="grid grid-2" style="margin-top:22px">
+  <div class="card">
+    <div class="card__head"><div class="card__title">Request</div></div>
+    <div class="card__body">
+      <dl class="kv">
+        <div><dt>Method</dt><dd>{{ log.method }}</dd></div>
+        <div><dt>Endpoint</dt><dd class="mono">{{ log.endpoint|default:"—" }}</dd></div>
+        <div><dt>Query params</dt><dd><pre class="code-block">{{ log.query_params|pretty_json|default:"—" }}</pre></dd></div>
+        <div><dt>Headers</dt><dd><pre class="code-block">{{ log.request_headers|pretty_json|default:"—" }}</pre></dd></div>
+        <div><dt>Payload</dt><dd><pre class="code-block">{{ log.request_payload|pretty_json|default:"—" }}</pre></dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card__head"><div class="card__title">Response</div>
+      <span class="badge badge--{{ log.status_class }}">{{ log.status_code|default:"ERROR" }}</span>
+    </div>
+    <div class="card__body">
+      <dl class="kv">
+        <div><dt>Headers</dt><dd><pre class="code-block" style="max-height:200px">{{ log.response_headers|pretty_json|default:"—" }}</pre></dd></div>
+        <div><dt>Body preview</dt><dd>
+          <div class="copy-wrap">
+            <button type="button" class="badge badge--muted copy-btn" data-copy="#logBody"><svg class="ico ico--sm"><use href="#i-copy"/></svg> Copy</button>
+            <pre class="code-block" id="logBody">{{ log.response_body|pretty_json|default:"(empty)" }}</pre>
+          </div>
+        </dd></div>
+        <div><dt>Recorded</dt><dd>{{ log.created_at|date:"M j, Y H:i:s" }} · {{ log.created_at|naturaltime }}</dd></div>
+      </dl>
+    </div>
+  </div>
+</div>
+{% endblock %}

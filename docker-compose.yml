@@ -1,0 +1,26 @@
+# ── API Automation Toolkit — Docker Compose ─────────────────────────────────
+# The host port is read from .env (APP_PORT). Generate a guaranteed-free one
+# with `python scripts/pick_port.py` (writes APP_PORT into .env) before running.
+services:
+  web:
+    build: .
+    image: api-automation-toolkit:latest
+    container_name: api_automation_toolkit
+    env_file:
+      - .env
+    environment:
+      DJANGO_DEBUG: "${DJANGO_DEBUG:-True}"
+      SEED_DEMO: "${SEED_DEMO:-1}"
+    ports:
+      # host APP_PORT -> container 8000
+      - "${APP_PORT:-48080}:8000"
+    volumes:
+      # Persist the SQLite database across container restarts.
+      - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/accounts/login/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s

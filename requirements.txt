@@ -1,0 +1,22 @@
+# ── API Automation Toolkit — Python dependencies ────────────────────────────
+# Core framework
+Django==5.1.4
+djangorestframework==3.15.2
+
+# OpenAPI / Swagger schema generation
+drf-spectacular==0.28.0
+
+# HTTP client used by the retry/backoff engine
+requests==2.32.3
+
+# Optional async client (available for integrations that benefit from it)
+httpx==0.28.1
+
+# Static file serving inside the container
+whitenoise==6.8.2
+
+# Production WSGI server
+gunicorn==23.0.0
+
+# .env loading for local (non-Docker) runs
+python-dotenv==1.0.1

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{% if form.instance.pk %}Edit{% else %}New{% endif %} API Client · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}{% if form.instance.pk %}Edit API Client{% else %}New API Client{% endif %}{% endblock %}
+{% block breadcrumb %}<a class="link" href="{% url 'integrations:client_list' %}">API Clients</a> / {% if form.instance.pk %}{{ form.instance.name }}{% else %}New{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% if form.instance.pk %}Edit “{{ form.instance.name }}”{% else %}Create API Client{% endif %}</h1>
+    <p>Configure auth, timeout and the retry/backoff policy for this client.</p>
+  </div>
+  <a class="btn" href="{% url 'integrations:client_list' %}"><svg class="ico"><use href="#i-arrow-left"/></svg> Back</a>
+</div>
+
+<form method="post" data-loading>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="card" style="margin-bottom:16px"><div class="card__body">{{ form.non_field_errors }}</div></div>{% endif %}
+
+  <div class="card" style="margin-bottom:18px">
+    <div class="card__head"><div class="card__title">Identity</div></div>
+    <div class="card__body">
+      <div class="form-grid">
+        <div class="field field--full">
+          <label for="{{ form.name.id_for_label }}">Name</label>
+          {{ form.name }}{{ form.name.errors }}
+        </div>
+        <div class="field field--full">
+          <label for="{{ form.base_url.id_for_label }}">Base URL</label>
+          {{ form.base_url }}{{ form.base_url.errors }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <div class="card__head"><div class="card__title">Authentication</div></div>
+    <div class="card__body">
+      <div class="form-grid">
+        <div class="field">
+          <label for="{{ form.auth_type.id_for_label }}">Auth type</label>
+          {{ form.auth_type }}
+        </div>
+        <div class="field" data-auth-when="api_key">
+          <label for="{{ form.auth_key_name.id_for_label }}">API key header name</label>
+          {{ form.auth_key_name }}<span class="help">{{ form.auth_key_name.help_text }}</span>
+        </div>
+        <div class="field field--full" data-auth-when="api_key,bearer">
+          <label for="{{ form.auth_key.id_for_label }}">Key / token</label>
+          {{ form.auth_key }}{{ form.auth_key.errors }}
+        </div>
+        <div class="field" data-auth-when="basic">
+          <label for="{{ form.auth_username.id_for_label }}">Username</label>
+          {{ form.auth_username }}{{ form.auth_username.errors }}
+        </div>
+        <div class="field" data-auth-when="basic">
+          <label for="{{ form.auth_password.id_for_label }}">Password</label>
+          {{ form.auth_password }}{{ form.auth_password.errors }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <div class="card__head"><div class="card__title">Retry &amp; transport policy</div></div>
+    <div class="card__body">
+      <div class="form-grid">
+        <div class="field">
+          <label for="{{ form.timeout.id_for_label }}">Timeout (seconds)</label>
+          {{ form.timeout }}
+        </div>
+        <div class="field">
+          <label for="{{ form.retry_count.id_for_label }}">Retry count</label>
+          {{ form.retry_count }}
+        </div>
+        <div class="field">
+          <label for="{{ form.backoff_strategy.id_for_label }}">Backoff strategy</label>
+          {{ form.backoff_strategy }}
+        </div>
+        <div class="field">
+          <label for="{{ form.backoff_factor.id_for_label }}">Backoff factor (s)</label>
+          {{ form.backoff_factor }}
+        </div>
+        <div class="field field--full">
+          <label for="{{ form.headers.id_for_label }}">Default headers (JSON)</label>
+          {{ form.headers }}<span class="help">{{ form.headers.help_text }}</span>{{ form.headers.errors }}
+        </div>
+        <div class="field field--full">
+          <label for="{{ form.notes.id_for_label }}">Notes</label>
+          {{ form.notes }}
+        </div>
+        <div class="field field--full">
+          <label class="check-row">{{ form.is_active }} <span>Client is active</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn--primary" type="submit"><svg class="ico"><use href="#i-check"/></svg> {% if form.instance.pk %}Save changes{% else %}Create client{% endif %}</button>
+    <a class="btn" href="{% url 'integrations:client_list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

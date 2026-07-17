@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Integration Templates · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}Integration Templates{% endblock %}
+{% block breadcrumb %}Prebuilt starter blueprints for common integrations{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>Integration Templates</h1><p>Copy-ready blueprints — auth fields, sample requests, webhook payloads and recommended retry settings.</p></div>
+</div>
+
+<div class="grid grid-cards">
+  {% for t in templates %}
+  <a class="card" href="{% url 'dashboard:gallery_detail' t.slug %}" style="display:block">
+    <div class="card__body">
+      <div class="flex between items-center" style="margin-bottom:14px">
+        <div class="stat__icon" style="background:{{ t.accent }}22;color:{{ t.accent }}"><svg class="ico ico--lg"><use href="#i-{{ t.icon }}"/></svg></div>
+        <span class="badge badge--muted badge--plain">{{ t.category }}</span>
+      </div>
+      <h3 style="font-size:16px">{{ t.name }}</h3>
+      <p class="muted" style="font-size:13.5px;margin:8px 0 0">{{ t.summary }}</p>
+      <div class="flex gap-8 wrap" style="margin-top:16px">
+        <span class="badge badge--info badge--plain">{{ t.recommended_retry.retry_count }} retries</span>
+        <span class="badge badge--muted badge--plain">{{ t.recommended_retry.backoff_strategy }}</span>
+        <span class="badge badge--muted badge--plain mono">{{ t.signature_header }}</span>
+      </div>
+      <div class="flex items-center gap-8" style="margin-top:16px;color:var(--cyan);font-size:13px;font-weight:600">
+        View blueprint <svg class="ico ico--sm"><use href="#i-external"/></svg>
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load humanize toolkit_extras %}
+{% block title %}Webhook Event #{{ event.pk }} · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}Webhook Event #{{ event.pk }}{% endblock %}
+{% block breadcrumb %}<a class="link" href="{% url 'webhooks:event_list' %}">Webhook Events</a> / #{{ event.pk }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ event.event_type|default:"Webhook event" }}
+      <span class="badge badge--{{ event.verification_result|state_badge }}">{{ event.get_verification_result_display }}</span>
+    </h1>
+    <p>From <strong>{{ event.provider.name|default:event.provider_slug }}</strong> · {{ event.created_at|date:"M j, Y H:i:s" }}</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn" href="{% url 'webhooks:event_list' %}"><svg class="ico"><use href="#i-arrow-left"/></svg> Back</a>
+    <form method="post" action="{% url 'webhooks:event_toggle' event.pk %}" style="margin:0">
+      {% csrf_token %}
+      <button class="btn {% if not event.is_processed %}btn--primary{% endif %}" type="submit">
+        <svg class="ico"><use href="#i-check"/></svg> Mark {% if event.is_processed %}unprocessed{% else %}processed{% endif %}
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="grid grid-1-2">
+  <div class="card">
+    <div class="card__head"><div class="card__title">Raw payload</div></div>
+    <div class="card__body">
+      <div class="copy-wrap">
+        <button type="button" class="badge badge--muted copy-btn" data-copy="#payload"><svg class="ico ico--sm"><use href="#i-copy"/></svg> Copy</button>
+        <pre class="code-block" id="payload">{{ event.raw_payload|pretty_json|default:"(empty)" }}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card__head"><div class="card__title">Verification &amp; metadata</div></div>
+    <div class="card__body">
+      <dl class="kv">
+        <div><dt>Signature valid</dt><dd>{% if event.signature_valid %}<span class="badge badge--success">Verified</span>{% else %}<span class="badge badge--danger">Not verified</span>{% endif %}</dd></div>
+        <div><dt>Result</dt><dd><span class="badge badge--{{ event.verification_result|state_badge }}">{{ event.get_verification_result_display }}</span></dd></div>
+        <div><dt>Provider</dt><dd>{% if event.provider %}<a class="link" href="{{ event.provider.get_absolute_url }}">{{ event.provider.name }}</a>{% else %}{{ event.provider_slug }}{% endif %}</dd></div>
+        <div><dt>Processed</dt><dd>{% if event.is_processed %}Yes · {{ event.processed_at|naturaltime }}{% else %}No{% endif %}</dd></div>
+        <div><dt>Source IP</dt><dd class="mono">{{ event.remote_addr|default:"—" }}</dd></div>
+        <div><dt>Received</dt><dd>{{ event.created_at|date:"M j, Y H:i:s" }}</dd></div>
+      </dl>
+      <div class="form-label" style="margin:16px 0 6px">Request headers</div>
+      <pre class="code-block" style="max-height:220px">{{ event.headers|pretty_json|default:"—" }}</pre>
+    </div>
+  </div>
+</div>
+{% endblock %}

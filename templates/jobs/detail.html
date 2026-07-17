@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load humanize toolkit_extras %}
+{% block title %}{{ job.name }} · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}{{ job.name }}{% endblock %}
+{% block breadcrumb %}<a class="link" href="{% url 'jobs:list' %}">Scheduled Jobs</a> / {{ job.name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ job.name }}
+      {% if job.is_active %}<span class="badge badge--success">Active</span>{% else %}<span class="badge badge--muted">Inactive</span>{% endif %}
+    </h1>
+    <p><span class="badge badge--muted method-badge badge--plain">{{ job.method }}</span> <span class="mono">{{ job.endpoint }}</span> · {{ job.get_schedule_display }}</p>
+  </div>
+  <div class="btn-row">
+    <form method="post" action="{% url 'jobs:run' job.pk %}" style="margin:0" data-loading>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ job.get_absolute_url }}">
+      <button class="btn btn--primary" type="submit"><svg class="ico"><use href="#i-play"/></svg> Run now</button>
+    </form>
+    <a class="btn" href="{% url 'jobs:update' job.pk %}"><svg class="ico"><use href="#i-edit"/></svg> Edit</a>
+    <a class="btn btn--danger" href="{% url 'jobs:delete' job.pk %}"><svg class="ico"><use href="#i-trash"/></svg> Delete</a>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card"><div class="card__head"><div class="card__title">Definition</div></div>
+    <div class="card__body"><dl class="kv">
+      <div><dt>Job type</dt><dd><span class="badge badge--info badge--plain">{{ job.get_job_type_display }}</span></dd></div>
+      <div><dt>Client</dt><dd>{% if job.client %}<a class="link" href="{{ job.client.get_absolute_url }}">{{ job.client.name }}</a>{% else %}—{% endif %}</dd></div>
+      <div><dt>Method</dt><dd>{{ job.method }}</dd></div>
+      <div><dt>Endpoint</dt><dd class="mono">{{ job.endpoint|default:"—" }}</dd></div>
+      <div><dt>Schedule</dt><dd>{{ job.get_schedule_display }}</dd></div>
+    </dl></div>
+  </div>
+  <div class="card"><div class="card__head"><div class="card__title">Run history</div></div>
+    <div class="card__body"><dl class="kv">
+      <div><dt>Last status</dt><dd><span class="badge badge--{{ job.last_status|state_badge }}">{{ job.get_last_status_display }}</span></dd></div>
+      <div><dt>Last result</dt><dd class="mono">{{ job.last_result|default:"—" }}</dd></div>
+      <div><dt>Last run</dt><dd>{% if job.last_run %}{{ job.last_run|date:"M j, Y H:i" }} · {{ job.last_run|naturaltime }}{% else %}Never{% endif %}</dd></div>
+      <div><dt>Next run</dt><dd>{% if job.next_run %}{{ job.next_run|date:"M j, Y H:i" }} · {{ job.next_run|naturaltime }}{% else %}Manual only{% endif %}</dd></div>
+    </dl></div>
+  </div>
+</div>
+{% endblock %}

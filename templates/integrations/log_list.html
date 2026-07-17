@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load humanize toolkit_extras %}
+{% block title %}Request Logs · {{ TOOLKIT_NAME }}{% endblock %}
+{% block page_title %}Request Logs{% endblock %}
+{% block breadcrumb %}Immutable audit trail of every outbound request{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>Request Logs</h1><p>{{ total_count }} recorded request{{ total_count|pluralize }} · filter by client, method, status and date.</p></div>
+  <a class="btn" href="{% url 'integrations:runner' %}"><svg class="ico"><use href="#i-send"/></svg> New request</a>
+</div>
+
+<form method="get" class="card" style="margin-bottom:18px">
+  <div class="card__body" style="padding:16px">
+    <div class="filters">
+      <div class="field"><label>Client</label>
+        <select class="form-select" name="client">
+          <option value="">All clients</option>
+          {% for c in clients %}<option value="{{ c.pk }}" {% if filters.client == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field"><label>Method</label>
+        <select class="form-select" name="method">
+          <option value="">Any</option>
+          {% for value, label in methods %}<option value="{{ value }}" {% if filters.method == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field"><label>Result</label>
+        <select class="form-select" name="status">
+          <option value="">Any</option>
+          <option value="success" {% if filters.status == 'success' %}selected{% endif %}>Success</option>
+          <option value="failure" {% if filters.status == 'failure' %}selected{% endif %}>Failure</option>
+        </select>
+      </div>
+      <div class="field"><label>From</label><input class="form-control" type="date" name="from" value="{{ filters.from }}"></div>
+      <div class="field"><label>To</label><input class="form-control" type="date" name="to" value="{{ filters.to }}"></div>
+      <div class="field" style="flex:1.6"><label>Search</label><input class="form-control" type="search" name="q" value="{{ filters.q }}" placeholder="URL, endpoint, error…"></div>
+      <button class="btn btn--primary" type="submit"><svg class="ico"><use href="#i-search"/></svg> Filter</button>
+      <a class="btn" href="{% url 'integrations:log_list' %}">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="card__body card__body--flush">
+    {% if logs %}
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Client</th><th>Method</th><th>Endpoint</th><th>Status</th><th>Time</th><th>Attempts</th><th>When</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td class="cell-strong">{{ log.client.name|default:"—" }}</td>
+          <td><span class="badge badge--muted method-badge badge--plain">{{ log.method }}</span></td>
+          <td class="truncate" style="max-width:280px"><a class="link" href="{{ log.get_absolute_url }}">{{ log.endpoint|default:log.url }}</a></td>
+          <td>
+            {% if log.is_success %}<span class="badge badge--{{ log.status_class }}">{{ log.status_code }}</span>
+            {% else %}<span class="badge badge--danger">{{ log.status_code|default:"ERR" }}</span>{% endif %}
+          </td>
+          <td class="mono dim">{{ log.response_time_ms }}ms</td>
+          <td class="dim">{{ log.attempts }}</td>
+          <td class="dim">{{ log.created_at|naturaltime }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    {% include "partials/_empty.html" with icon="inbox" title="No logs match" text="Adjust the filters, or run a request to generate a log." %}
+    {% endif %}
+  </div>
+</div>
+{% if logs %}<div style="margin-top:4px">{% include "partials/_pagination.html" %}</div>{% endif %}
+{% endblock %}
